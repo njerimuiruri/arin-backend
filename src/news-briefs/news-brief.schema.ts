@@ -29,6 +29,9 @@ export class NewsBrief extends Document {
 
   @Prop({ required: false })
   category?: string;
+
+  @Prop({ required: false, index: true })
+  researchProject?: string; // _id of the research project this brief belongs to, if any
 }
 
 export const NewsBriefSchema = SchemaFactory.createForClass(NewsBrief);

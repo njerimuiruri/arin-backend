@@ -18,8 +18,9 @@ export class NewsBriefService {
     }
   }
 
-  async findAll() {
-    return this.briefModel.find().sort({ datePosted: -1, createdAt: -1 }).exec();
+  async findAll(researchProject?: string) {
+    const filter = researchProject ? { researchProject } : {};
+    return this.briefModel.find(filter).sort({ datePosted: -1, createdAt: -1 }).exec();
   }
 
   async findOne(id: string) {

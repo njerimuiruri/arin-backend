@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { NewsBriefService } from './news-brief.service';
 import { CloudinaryService } from '../common/services/cloudinary.service';
@@ -60,8 +60,9 @@ export class NewsBriefController {
   }
 
   @Get()
-  async findAll() {
-    return this.service.findAll();
+  async findAll(@Query('researchProject') researchProject?: string) {
+    // Coerce to a plain string so ?researchProject[$ne]= can't reach the Mongo filter.
+    return this.service.findAll(typeof researchProject === 'string' ? researchProject : undefined);
   }
 
   @Get(':id')
