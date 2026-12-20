@@ -18,8 +18,8 @@ dotenv.config();
 
 const DIR = path.join(process.cwd(), 'scripts', 'year-in-review-2026');
 const IMAGE = 'year-in-review-2026-cover.jpg';
-const PDF_URL = 'https://arin-africa.org/documents/FINALARINYearinReview2026.pdf';
-const TITLE = 'ARIN Year in Review 2026';
+const PDF_URL = 'https://arin-africa.org/documents/ARIN-Year-In-Review-2026-Newsletter.pdf';
+const TITLE = 'ARIN Year in Review 2026 Newsletter';
 
 const DESCRIPTION = [
   '<p><strong>From evidence to action: a year of African-led impact.</strong> Across communities, research programmes, publishing platforms, policy spaces and conferences, ARIN worked in 2026 to connect African knowledge with the people and institutions able to use it.</p>',
