@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { AnnualReportsService } from './annual-reports/annual-reports.service';
+import { NewslettersService } from './newsletters/newsletters.service';
 import { CloudinaryService } from './common/services/cloudinary.service';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
@@ -8,12 +8,12 @@ import * as path from 'path';
 
 dotenv.config();
 
-// Adds "ARIN Year in Review 2026" to Press > Annual Reports. Idempotent: skips if the title exists.
+// Adds "ARIN Year in Review 2026", the annual newsletter, to Press > Newsletters. Idempotent: skips if the title exists.
 //
 //   npx ts-node src/seed-year-in-review-2026.ts           # dry run
-//   npx ts-node src/seed-year-in-review-2026.ts --apply   # uploads the cover and creates the report
+//   npx ts-node src/seed-year-in-review-2026.ts --apply   # uploads the cover and creates the newsletter
 //
-// The PDF is 19 MB, which is over Cloudinary's raw upload limit, so the report links to
+// The PDF is 19 MB, which is over Cloudinary's raw upload limit, so the newsletter links to
 // the copy the website serves from public/documents. Deploy the website before running --apply.
 
 const DIR = path.join(process.cwd(), 'scripts', 'year-in-review-2026');
@@ -38,17 +38,17 @@ const DESCRIPTION = [
   '<li>42 Friday Review webinars and 9 CAPCHA Spotlight webinars</li>',
   '<li>15+ JUCAN blogs and 4 digital platforms</li>',
   '</ul>',
-  "<p>The review is organised around the four pathways of ARIN's Strategic Plan 2026–2030: Evidence Generation; Evidence Synthesis and Packaging; Evidence Uptake for Policy and Practice; and Monitoring, Feedback and Institutional Learning. It closes with a look ahead to 2027 and the road to COP32 in Addis Ababa.</p>",
+  "<p>This annual newsletter is organised around the four pathways of ARIN's Strategic Plan 2026–2030: Evidence Generation; Evidence Synthesis and Packaging; Evidence Uptake for Policy and Practice; and Monitoring, Feedback and Institutional Learning. It closes with a look ahead to 2027 and the road to COP32 in Addis Ababa.</p>",
   '<p><em>Editorial team: Maria Nailantei, Florence Onyango. Design and layout: George Masila.</em></p>',
 ].join('');
 
 async function bootstrap() {
   const apply = process.argv.includes('--apply');
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
-  const reports = app.get(AnnualReportsService, { strict: false });
+  const newsletters = app.get(NewslettersService, { strict: false });
   const cloudinary = app.get(CloudinaryService, { strict: false });
 
-  const existing: any[] = await reports.findAll();
+  const existing: any[] = await newsletters.findAll();
   if (existing.some((r) => r.title === TITLE)) {
     console.log(`SKIP (already exists): ${TITLE}`);
     await app.close();
@@ -62,13 +62,13 @@ async function bootstrap() {
     title: TITLE,
     description: DESCRIPTION,
     image,
-    category: 'Year in Review',
-    date: new Date('2026-12-18'),
-    year: '2026',
+    authors: ['Maria Nailantei', 'Florence Onyango'],
+    datePosted: new Date('2026-12-18'),
+    year: 2026,
     availableResources: [PDF_URL],
   };
   if (apply) {
-    const created: any = await reports.create(doc);
+    const created: any = await newsletters.create(doc);
     console.log(`CREATED: ${TITLE} (${created._id})`);
   } else {
     console.log(`WOULD CREATE: ${TITLE}`, { ...doc, description: `${doc.description.length} chars` });
